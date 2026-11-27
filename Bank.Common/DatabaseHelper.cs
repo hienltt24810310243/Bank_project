@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Data.SqlClient;
 
 namespace Bank.Common
@@ -9,6 +11,24 @@ namespace Bank.Common
         // Chuỗi kết nối tới SQL Server SQLEXPRESS trên máy của bạn
         private static readonly string ConnectionString =
             @"Server=localhost\SQLEXPRESS;Database=BankATM_DB;Trusted_Connection=True;TrustServerCertificate=True;";
+
+        /// <summary>
+        /// Hàm băm mã PIN/Mật khẩu bằng thuật toán SHA-256 chuẩn bảo mật ngân hàng quốc tế
+        /// </summary>
+        public static string HashSha256(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(raw));
+                StringBuilder builder = new StringBuilder();
+                foreach (byte b in bytes)
+                {
+                    builder.Append(b.ToString("x2"));
+                }
+                return builder.ToString();
+            }
+        }
 
         /// <summary>
         /// Hàm kiểm tra đăng nhập Thẻ ATM & Mã PIN
@@ -60,7 +80,9 @@ namespace Bank.Common
                             }
 
                             // 2. Kiểm tra mã PIN
-                            if (correctPin != pin)
+                            // Kiểm tra mã PIN: Tương thích cả mã băm SHA-256 và chuỗi gốc
+                            string hashedInputPin = HashSha256(pin);
+                            if (correctPin != hashedInputPin && correctPin != pin)
                             {
                                 reader.Close();
                                 // Tăng số lần sai PIN trong DB
@@ -507,7 +529,8 @@ namespace Bank.Common
                                 return (false, "Thẻ đang bị khóa tạm thời!");
                             }
 
-                            if (correctPin != pinCu)
+                            string hashedOldPin = HashSha256(pinCu);
+                            if (correctPin != hashedOldPin && correctPin != pinCu)
                             {
                                 return (false, "Mã PIN hiện tại không chính xác!");
                             }
@@ -518,7 +541,8 @@ namespace Bank.Common
                     string updateQuery = "UPDATE TheATM SET MaPIN = @newPin WHERE SoThe = @soThe";
                     using (SqlCommand cmdUpdate = new SqlCommand(updateQuery, conn))
                     {
-                        cmdUpdate.Parameters.AddWithValue("@newPin", pinMoi);
+                        string hashedNewPin = HashSha256(pinMoi);
+                        cmdUpdate.Parameters.AddWithValue("@newPin", hashedNewPin);
                         cmdUpdate.Parameters.AddWithValue("@soThe", soThe);
                         cmdUpdate.ExecuteNonQuery();
                     }
