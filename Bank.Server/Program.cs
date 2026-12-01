@@ -25,8 +25,23 @@ namespace Bank.Server
             // 2. Chạy Socket TCP Server trên một luồng nền độc lập
             Task.Run(() => StartSocketListener());
 
-            // 3. Khởi chạy Giao diện Giám sát Trung tâm (Central Monitoring Dashboard)
-            Application.Run(new FormServerDashboard());
+            // 3. Yêu cầu Đăng nhập Quản trị viên (Admin NOC) trước khi mở Trung tâm Giám sát
+            while (true)
+            {
+                using var loginForm = new FormAdminLogin();
+                if (loginForm.ShowDialog() != DialogResult.OK || loginForm.LoggedInAdmin == null)
+                {
+                    return;
+                }
+
+                var dashboard = new FormServerDashboard(loginForm.LoggedInAdmin);
+                Application.Run(dashboard);
+
+                if (!dashboard.LoggedOut)
+                {
+                    return;
+                }
+            }
         }
 
         private static void StartSocketListener()

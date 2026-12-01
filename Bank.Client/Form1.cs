@@ -14,12 +14,60 @@ namespace Bank.Client
         {
             InitializeComponent();
             Instance = this;
+            ApplyKioskTheme();
             InitializeKeypadEvents();
             InitializeAtmSelector();
             InitializeHeartbeat();
 
             // Khởi động vào màn hình Đăng nhập đầu tiên
             ShowScreen(new UcScreenLogin());
+        }
+
+        private void ApplyKioskTheme()
+        {
+            this.BackColor = BankTheme.Bezel;
+            pnlKioskBezel.BackColor = BankTheme.Bezel;
+            pnlKioskHeader.BackColor = BankTheme.Bezel;
+            pnlScreenContainer.BackColor = BankTheme.ScreenBg;
+            pnlHardwareKeypad.BackColor = BankTheme.Bezel;
+
+            lblKioskTitle.ForeColor = BankTheme.MutedInk;
+            lblServerConfig.ForeColor = BankTheme.MutedInk;
+            lblKeypadHeader.ForeColor = BankTheme.TitleRose;
+
+            cboAtmTerminal.BackColor = BankTheme.CardBg;
+            cboAtmTerminal.ForeColor = BankTheme.DarkInk;
+
+            txtServerIp.BackColor = BankTheme.CardBg;
+            txtServerIp.ForeColor = BankTheme.PrimaryHover;
+            txtServerPort.BackColor = BankTheme.CardBg;
+            txtServerPort.ForeColor = BankTheme.PrimaryHover;
+
+            pnlCardSlot.BackColor = BankTheme.CardBg;
+            lblCardSlot.ForeColor = BankTheme.MutedInk;
+            lblCardSlot.Text = "=== KHE CẮM THẺ ATM ===";
+
+            pnlCashTray.BackColor = BankTheme.CardBg;
+            lblCashTray.ForeColor = BankTheme.PrimaryHover;
+            lblCashTray.Text = "KHAY NHẢ TIỀN MẶT";
+
+            Button[] numKeys = { btnKey0, btnKey1, btnKey2, btnKey3, btnKey4, btnKey5, btnKey6, btnKey7, btnKey8, btnKey9 };
+            foreach (var k in numKeys)
+            {
+                BankTheme.StyleTileButton(k);
+                k.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            }
+
+            btnKeyClear.FlatStyle = FlatStyle.Flat;
+            btnKeyClear.FlatAppearance.BorderSize = 1;
+            btnKeyClear.FlatAppearance.BorderColor = BankTheme.BorderPink;
+            btnKeyClear.FlatAppearance.MouseOverBackColor = Color.FromArgb(253, 224, 71);
+            btnKeyClear.BackColor = BankTheme.ClearYellow;
+            btnKeyClear.ForeColor = BankTheme.DarkInk;
+            btnKeyClear.Cursor = Cursors.Hand;
+            btnKeyClear.UseVisualStyleBackColor = false;
+
+            BankTheme.StylePrimaryButton(btnKeyEnter);
         }
 
         private void InitializeAtmSelector()
@@ -79,21 +127,21 @@ namespace Bank.Client
                                 if (isMaintenance)
                                 {
                                     lblStatusBadge.Text = "STATUS: BẢO TRÌ";
-                                    lblStatusBadge.BackColor = Color.FromArgb(120, 53, 15);
-                                    lblStatusBadge.ForeColor = Color.FromArgb(251, 191, 36);
+                                    lblStatusBadge.BackColor = Color.FromArgb(254, 243, 199);
+                                    lblStatusBadge.ForeColor = BankTheme.WarningAmber;
                                 }
                                 else
                                 {
                                     lblStatusBadge.Text = "STATUS: CONNECTED";
-                                    lblStatusBadge.BackColor = Color.FromArgb(6, 78, 59);
-                                    lblStatusBadge.ForeColor = Color.FromArgb(52, 211, 153);
+                                    lblStatusBadge.BackColor = BankTheme.SuccessBg;
+                                    lblStatusBadge.ForeColor = BankTheme.SuccessGreen;
                                 }
                             }
                             else
                             {
                                 lblStatusBadge.Text = "DISCONNECTED (Retry...)";
-                                lblStatusBadge.BackColor = Color.FromArgb(127, 29, 29);
-                                lblStatusBadge.ForeColor = Color.FromArgb(248, 113, 113);
+                                lblStatusBadge.BackColor = BankTheme.DangerBg;
+                                lblStatusBadge.ForeColor = BankTheme.DangerRose;
                             }
                         }));
                     }
@@ -194,8 +242,9 @@ namespace Bank.Client
 
         public void NotifyCashDispensed(decimal amount)
         {
-            lblCashTray.Text = $"💵 VUI LÒNG NHẬN {amount:N0} VNĐ 💵";
-            lblCashTray.ForeColor = Color.Yellow;
+            lblCashTray.Text = $"VUI LÒNG NHẬN {amount:N0} VNĐ";
+            lblCashTray.ForeColor = BankTheme.SuccessGreen;
+            pnlCashTray.BackColor = BankTheme.SuccessBg;
         }
 
         private void pnlCardSlot_Click(object? sender, EventArgs e)

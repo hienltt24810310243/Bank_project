@@ -9,7 +9,37 @@ namespace Bank.Client.Screens
         public UcScreenTransfer()
         {
             InitializeComponent();
+            ApplyTheme();
             InitializeEvents();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = BankTheme.ScreenBg;
+            lblTransferTitle.ForeColor = BankTheme.TitleRose;
+
+            pnlTransferCard.BackColor = BankTheme.CardBg;
+            pnlTransferCard.BorderStyle = BorderStyle.FixedSingle;
+
+            lblDestAccount.ForeColor = BankTheme.DarkInk;
+            lblTransferAmount.ForeColor = BankTheme.DarkInk;
+            lblTransferDesc.ForeColor = BankTheme.DarkInk;
+
+            BankTheme.StyleStandaloneInput(txtDestAccount, BankTheme.PrimaryHover);
+            BankTheme.StyleStandaloneInput(txtTransferAmount, BankTheme.PrimaryHover);
+            BankTheme.StyleStandaloneInput(txtTransferDesc, BankTheme.DarkInk);
+
+            txtDestAccount.TextAlign = HorizontalAlignment.Center;
+            txtTransferAmount.TextAlign = HorizontalAlignment.Center;
+
+            pnlReceiverBadge.BackColor = BankTheme.TileBg;
+            lblReceiverBadge.BackColor = BankTheme.TileBg;
+            lblReceiverBadge.ForeColor = BankTheme.TitleRose;
+
+            BankTheme.StylePrimaryButton(btnCheckReceiver);
+            btnTransferBack.Text = "HỦY BỎ";
+            BankTheme.StyleSecondaryButton(btnTransferBack);
+            BankTheme.StylePrimaryButton(btnTransferConfirm);
         }
 
         private void InitializeEvents()
@@ -24,8 +54,9 @@ namespace Bank.Client.Screens
             btnTransferBack.Click += (s, e) => Form1.Instance.ShowScreen(new UcScreenMenu());
             btnTransferConfirm.Click += btnTransferConfirm_Click;
 
-            // Căn giữa card khi resize
+            // Căn giữa card khi resize / maximize
             this.Resize += (s, e) => CenterTransferCard();
+            this.ParentChanged += (s, e) => CenterTransferCard();
             this.Load += (s, e) =>
             {
                 AtmSession.SetActiveInput(txtDestAccount);
@@ -35,11 +66,7 @@ namespace Bank.Client.Screens
 
         private void CenterTransferCard()
         {
-            if (this.ClientSize.Width > pnlTransferCard.Width)
-            {
-                pnlTransferCard.Left = (this.ClientSize.Width - pnlTransferCard.Width) / 2;
-                pnlTransferCard.Top = Math.Max(50, (this.ClientSize.Height - pnlTransferCard.Height) / 2);
-            }
+            BankTheme.CenterControl(pnlTransferCard, 56, 0);
         }
 
         private void btnCheckReceiver_Click(object? sender, EventArgs e)
@@ -53,15 +80,15 @@ namespace Bank.Client.Screens
 
             if (dest == AtmSession.CurrentAccount)
             {
-                lblReceiverBadge.Text = "⚠️ KHÔNG THỂ TỰ CHUYỂN KHOẢN CHO CHÍNH MÌNH!";
-                lblReceiverBadge.BackColor = Color.FromArgb(127, 29, 29);
-                lblReceiverBadge.ForeColor = Color.FromArgb(248, 113, 113);
+                lblReceiverBadge.Text = "KHÔNG THỂ TỰ CHUYỂN KHOẢN CHO CHÍNH MÌNH!";
+                lblReceiverBadge.BackColor = BankTheme.DangerBg;
+                lblReceiverBadge.ForeColor = BankTheme.DangerRose;
                 return;
             }
 
-            lblReceiverBadge.Text = "⏳ Đang kiểm tra tài khoản...";
-            lblReceiverBadge.BackColor = Color.FromArgb(30, 41, 59);
-            lblReceiverBadge.ForeColor = Color.FromArgb(250, 204, 21);
+            lblReceiverBadge.Text = "Đang kiểm tra tài khoản...";
+            lblReceiverBadge.BackColor = BankTheme.TileBg;
+            lblReceiverBadge.ForeColor = BankTheme.WarningAmber;
             Application.DoEvents();
 
             // Gửi lệnh Socket TCP lên Server để kiểm tra tên trong SQL Server thật
@@ -72,15 +99,15 @@ namespace Bank.Client.Screens
             {
                 string hoTen = parts[1];
                 lblReceiverBadge.Text = $"TÊN NGƯỜI NHẬN:   {hoTen.ToUpper()} (EPU BANK)";
-                lblReceiverBadge.BackColor = Color.FromArgb(6, 78, 59);
-                lblReceiverBadge.ForeColor = Color.FromArgb(52, 211, 153);
+                lblReceiverBadge.BackColor = BankTheme.SuccessBg;
+                lblReceiverBadge.ForeColor = BankTheme.SuccessGreen;
             }
             else
             {
                 string errorMsg = parts.Length >= 2 ? parts[1] : "Số tài khoản không tồn tại!";
-                lblReceiverBadge.Text = $"⚠️ {errorMsg}";
-                lblReceiverBadge.BackColor = Color.FromArgb(127, 29, 29);
-                lblReceiverBadge.ForeColor = Color.FromArgb(248, 113, 113);
+                lblReceiverBadge.Text = errorMsg;
+                lblReceiverBadge.BackColor = BankTheme.DangerBg;
+                lblReceiverBadge.ForeColor = BankTheme.DangerRose;
             }
         }
 

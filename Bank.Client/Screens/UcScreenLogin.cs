@@ -9,7 +9,38 @@ namespace Bank.Client.Screens
         public UcScreenLogin()
         {
             InitializeComponent();
+            ApplyTheme();
             InitializeEvents();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = BankTheme.ScreenBg;
+            pnlLoginCard.BackColor = BankTheme.CardBg;
+            pnlLoginCard.BorderStyle = BorderStyle.FixedSingle;
+
+            lblScreen1Title.ForeColor = BankTheme.TitleRose;
+            lblScreen1Title.TextAlign = ContentAlignment.MiddleCenter;
+            lblScreen1Subtitle.ForeColor = BankTheme.MutedInk;
+            lblScreen1Subtitle.TextAlign = ContentAlignment.MiddleCenter;
+
+            lblCardNumber.ForeColor = BankTheme.DarkInk;
+            lblPin.ForeColor = BankTheme.DarkInk;
+
+            BankTheme.StyleStandaloneInput(txtCardNumber, BankTheme.PrimaryHover);
+            txtCardNumber.TextAlign = HorizontalAlignment.Center;
+            BankTheme.StyleInputWrapper(pnlPinWrapper, txtPin, BankTheme.PrimaryHover);
+
+            lblWarning.ForeColor = BankTheme.TitleRose;
+            lblWarning.TextAlign = ContentAlignment.MiddleCenter;
+            lblWarning.Text = "Lưu ý: Nhập sai 3 lần thẻ sẽ tự động bị khóa";
+
+            BankTheme.StylePrimaryButton(btnLogin);
+            BankTheme.StyleDangerButton(btnCancelLogin);
+
+            pnlScreen1Footer.BackColor = BankTheme.Bezel;
+            lblHotline.ForeColor = BankTheme.MutedInk;
+            lblVersion.ForeColor = BankTheme.MutedInk;
         }
 
         private void InitializeEvents()
@@ -41,25 +72,12 @@ namespace Bank.Client.Screens
             btnLogin.Click += btnLogin_Click;
             btnCancelLogin.Click += btnCancelLogin_Click;
 
-            // Nút con mắt ẩn/hiện mã PIN
-            btnToggleLoginPin.Click += (s, e) =>
-            {
-                if (txtPin.PasswordChar != '\0')
-                {
-                    txtPin.PasswordChar = '\0';
-                    btnToggleLoginPin.Text = "🙈";
-                    btnToggleLoginPin.ForeColor = Color.FromArgb(34, 211, 238);
-                }
-                else
-                {
-                    txtPin.PasswordChar = '●';
-                    btnToggleLoginPin.Text = "👁";
-                    btnToggleLoginPin.ForeColor = Color.FromArgb(148, 163, 184);
-                }
-            };
+            // Nút con mắt ẩn/hiện mã PIN vẽ bằng Vector GDI+ (không bao giờ lỗi ô vuông)
+            BankTheme.AttachEyeToggle(btnToggleLoginPin, txtPin);
 
-            // Tự động căn giữa khung đăng nhập khi kích thước thay đổi (High-DPI / Resize)
+            // Tự động căn giữa khung đăng nhập khi kích thước thay đổi (High-DPI / Maximize)
             this.Resize += (s, e) => CenterLoginCard();
+            this.ParentChanged += (s, e) => CenterLoginCard();
             this.Load += (s, e) =>
             {
                 AtmSession.SetActiveInput(txtCardNumber);
@@ -69,11 +87,7 @@ namespace Bank.Client.Screens
 
         private void CenterLoginCard()
         {
-            if (this.ClientSize.Width > pnlLoginCard.Width)
-            {
-                pnlLoginCard.Left = (this.ClientSize.Width - pnlLoginCard.Width) / 2;
-                pnlLoginCard.Top = Math.Max(10, (this.ClientSize.Height - pnlLoginCard.Height - pnlScreen1Footer.Height) / 2);
-            }
+            BankTheme.CenterControl(pnlLoginCard, 20, pnlScreen1Footer.Height);
         }
 
         public void PerformLogin()
@@ -92,8 +106,8 @@ namespace Bank.Client.Screens
                 return;
             }
 
-            lblWarning.Text = "⏳ Đang xác thực thẻ với Core Banking Server...";
-            lblWarning.ForeColor = Color.FromArgb(250, 204, 21);
+            lblWarning.Text = "Đang xác thực thẻ với Core Banking Server...";
+            lblWarning.ForeColor = BankTheme.WarningAmber;
             Application.DoEvents();
 
             // Gửi lệnh Socket TCP lên Server kèm mã trạm ATM
@@ -114,8 +128,8 @@ namespace Bank.Client.Screens
             else
             {
                 string errMsg = parts.Length > 1 ? parts[1] : response;
-                lblWarning.Text = "❌ " + errMsg;
-                lblWarning.ForeColor = Color.FromArgb(248, 113, 113);
+                lblWarning.Text = errMsg;
+                lblWarning.ForeColor = BankTheme.DangerRose;
                 MessageBox.Show(errMsg, "Lỗi đăng nhập ATM", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -124,16 +138,16 @@ namespace Bank.Client.Screens
         {
             txtCardNumber.Text = "";
             txtPin.Text = "";
-            lblWarning.Text = "▲ Quý khách đã hủy thao tác đút thẻ.";
-            lblWarning.ForeColor = Color.FromArgb(251, 191, 36);
+            lblWarning.Text = "Quý khách đã hủy thao tác đút thẻ.";
+            lblWarning.ForeColor = BankTheme.WarningAmber;
         }
 
         public void LoadSampleCard(string card, string pin, string name)
         {
             txtCardNumber.Text = card;
             txtPin.Text = pin;
-            lblWarning.Text = $"ℹ Đã nạp Thẻ mẫu: {name}";
-            lblWarning.ForeColor = Color.FromArgb(103, 232, 249);
+            lblWarning.Text = $"Đã nạp Thẻ mẫu: {name}";
+            lblWarning.ForeColor = BankTheme.PrimaryHover;
         }
     }
 }

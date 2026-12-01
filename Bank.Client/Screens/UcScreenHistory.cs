@@ -10,8 +10,34 @@ namespace Bank.Client.Screens
         public UcScreenHistory()
         {
             InitializeComponent();
+            ApplyTheme();
             InitializeEvents();
             LoadHistoryData();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = BankTheme.ScreenBg;
+            lblHistoryTitle.ForeColor = BankTheme.TitleRose;
+            lblHistoryAcc.ForeColor = BankTheme.MutedInk;
+
+            dgvHistory.BackgroundColor = BankTheme.CardBg;
+            dgvHistory.GridColor = BankTheme.Bezel;
+            dgvHistory.EnableHeadersVisualStyles = false;
+            dgvHistory.ColumnHeadersDefaultCellStyle.BackColor = BankTheme.TileBg;
+            dgvHistory.ColumnHeadersDefaultCellStyle.ForeColor = BankTheme.TitleRose;
+            dgvHistory.ColumnHeadersDefaultCellStyle.SelectionBackColor = BankTheme.TileBg;
+            dgvHistory.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+            dgvHistory.DefaultCellStyle.BackColor = BankTheme.CardBg;
+            dgvHistory.DefaultCellStyle.ForeColor = BankTheme.DarkInk;
+            dgvHistory.DefaultCellStyle.SelectionBackColor = BankTheme.TileBg;
+            dgvHistory.DefaultCellStyle.SelectionForeColor = BankTheme.DarkInk;
+
+            btnHistoryBack.Text = "QUAY LẠI MENU";
+            BankTheme.StyleSecondaryButton(btnHistoryBack);
+            btnPrintReceipt.Text = "IN BIÊN LAI / SAO KÊ";
+            BankTheme.StylePrimaryButton(btnPrintReceipt);
         }
 
         private void InitializeEvents()
@@ -62,14 +88,14 @@ namespace Bank.Client.Screens
 
                             int rowIndex = dgvHistory.Rows.Add(thoiGian, loaiGD, strTien, trangThai);
 
-                            // Đổi màu số tiền: Tiền vào màu xanh lá, tiền ra màu đỏ
+                            // Đổi màu số tiền: Tiền vào màu xanh lá, tiền ra màu hồng đỏ
                             if (soTien > 0)
                             {
-                                dgvHistory.Rows[rowIndex].Cells[2].Style.ForeColor = Color.FromArgb(52, 211, 153);
+                                dgvHistory.Rows[rowIndex].Cells[2].Style.ForeColor = BankTheme.SuccessGreen;
                             }
                             else if (soTien < 0)
                             {
-                                dgvHistory.Rows[rowIndex].Cells[2].Style.ForeColor = Color.FromArgb(248, 113, 113);
+                                dgvHistory.Rows[rowIndex].Cells[2].Style.ForeColor = BankTheme.DangerRose;
                             }
                         }
                     }

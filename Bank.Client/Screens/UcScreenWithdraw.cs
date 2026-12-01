@@ -9,8 +9,31 @@ namespace Bank.Client.Screens
         public UcScreenWithdraw()
         {
             InitializeComponent();
+            ApplyTheme();
             InitializeEvents();
             UpdateBalanceDisplay();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = BankTheme.ScreenBg;
+            lblWithdrawTitle.ForeColor = BankTheme.TitleRose;
+            lblWithdrawBalance.ForeColor = BankTheme.PrimaryHover;
+            tblWithdrawGrid.BackColor = BankTheme.ScreenBg;
+
+            lblWithdrawLockNote.BackColor = BankTheme.CardBg;
+            lblWithdrawLockNote.ForeColor = BankTheme.TitleRose;
+            lblWithdrawLockNote.BorderStyle = BorderStyle.FixedSingle;
+            lblWithdrawLockNote.Text = "Yêu cầu rút tiền được bảo vệ bằng cơ chế Thread Lock trên Server để chống Race Condition.";
+
+            ResetDenomButtonColors();
+            // Default 500k highlighted
+            btnDenom500k.BackColor = BankTheme.PrimaryPink;
+            btnDenom500k.ForeColor = Color.White;
+
+            btnWithdrawBack.Text = "QUAY LẠI MENU";
+            BankTheme.StyleSecondaryButton(btnWithdrawBack);
+            BankTheme.StylePrimaryButton(btnWithdrawConfirm);
         }
 
         private void InitializeEvents()
@@ -39,7 +62,8 @@ namespace Bank.Client.Screens
             {
                 // Reset màu các nút
                 ResetDenomButtonColors();
-                btn.BackColor = Color.FromArgb(6, 182, 212); // Cyan sáng
+                btn.BackColor = BankTheme.PrimaryPink;
+                btn.ForeColor = Color.White;
 
                 if (btn == btnDenom100k) AtmSession.SelectedWithdrawAmount = 100000;
                 else if (btn == btnDenom200k) AtmSession.SelectedWithdrawAmount = 200000;
@@ -51,13 +75,12 @@ namespace Bank.Client.Screens
 
         private void ResetDenomButtonColors()
         {
-            Color normalBg = Color.FromArgb(30, 41, 59);
-            btnDenom100k.BackColor = normalBg;
-            btnDenom200k.BackColor = normalBg;
-            btnDenom500k.BackColor = normalBg;
-            btnDenom1m.BackColor = normalBg;
-            btnDenom2m.BackColor = normalBg;
-            btnDenomCustom.BackColor = Color.FromArgb(14, 116, 144);
+            Button[] denoms = { btnDenom100k, btnDenom200k, btnDenom500k, btnDenom1m, btnDenom2m };
+            foreach (var d in denoms)
+            {
+                BankTheme.StyleTileButton(d);
+            }
+            BankTheme.StyleSecondaryButton(btnDenomCustom);
         }
 
         private void btnDenomCustom_Click(object? sender, EventArgs e)
@@ -70,7 +93,8 @@ namespace Bank.Client.Screens
             {
                 AtmSession.SelectedWithdrawAmount = customAmt;
                 ResetDenomButtonColors();
-                btnDenomCustom.BackColor = Color.FromArgb(6, 182, 212);
+                btnDenomCustom.BackColor = BankTheme.PrimaryPink;
+                btnDenomCustom.ForeColor = Color.White;
                 btnDenomCustom.Text = $"{customAmt:N0} VNĐ";
             }
             else if (!string.IsNullOrEmpty(input))

@@ -39,7 +39,7 @@ namespace Bank.Client
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.StartPosition = FormStartPosition.CenterParent;
-            this.BackColor = Color.FromArgb(15, 23, 42); // Dark slate sang trọng
+            this.BackColor = BankTheme.Bezel;
             this.Text = "HÓA ĐƠN BIÊN LAI ATM - EPU BANK";
 
             // 1. Khung cuộn giấy in nhiệt màu trắng
@@ -55,9 +55,9 @@ namespace Bank.Client
             // Tiêu đề ngân hàng
             lblBankName = new Label
             {
-                Text = "🏛 NGÂN HÀNG ĐIỆN LỰC - EPU BANK",
+                Text = "NGÂN HÀNG ĐIỆN LỰC - EPU BANK",
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(3, 43, 67),
+                ForeColor = BankTheme.TitleRose,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Dock = DockStyle.Top,
                 Height = 32
@@ -67,7 +67,7 @@ namespace Bank.Client
             {
                 Text = "BIÊN LAI SAO KÊ GIAO DỊCH ATM",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(100, 116, 139),
+                ForeColor = BankTheme.MutedInk,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Dock = DockStyle.Top,
                 Height = 22
@@ -191,21 +191,17 @@ namespace Bank.Client
                 Size = new Size(270, 45),
                 Cursor = Cursors.Hand
             };
-            btnExportFile.FlatAppearance.BorderSize = 0;
+            BankTheme.StylePrimaryButton(btnExportFile);
             btnExportFile.Click += BtnExportFile_Click;
 
             btnClose = new Button
             {
                 Text = "ĐÓNG",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                BackColor = Color.FromArgb(51, 65, 85),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
                 Location = new Point(310, 655),
-                Size = new Size(165, 45),
-                Cursor = Cursors.Hand
+                Size = new Size(165, 45)
             };
-            btnClose.FlatAppearance.BorderSize = 0;
+            BankTheme.StyleSecondaryButton(btnClose);
             btnClose.Click += (s, e) => this.Close();
 
             this.Controls.Add(btnExportFile);

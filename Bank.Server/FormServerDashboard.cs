@@ -8,11 +8,121 @@ namespace Bank.Server
 {
     public partial class FormServerDashboard : Form
     {
-        public FormServerDashboard()
+        public bool LoggedOut { get; private set; } = false;
+        private Button? btnLogoutNoc;
+
+        public FormServerDashboard() : this(null)
+        {
+        }
+
+        public FormServerDashboard(DatabaseHelper.AdminLoginResult? adminInfo)
         {
             InitializeComponent();
+            ApplyNocTheme();
+            AddLogoutNocButton();
+            if (adminInfo != null && adminInfo.ThanhCong)
+            {
+                lblSubTitle.Text = $"Hội sở chính Ngân hàng Điện Lực (EPU) • Quản trị viên: {adminInfo.HoTen} ({adminInfo.MaNV} - {adminInfo.ChucVu}) • Socket TCP Port 8888";
+            }
             HookEvents();
             RefreshData();
+        }
+
+        private void AddLogoutNocButton()
+        {
+            btnLogoutNoc = new Button
+            {
+                AutoSize = true,
+                BackColor = Color.FromArgb(244, 63, 94),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Padding = new Padding(14, 7, 14, 7),
+                Text = "Đăng xuất NOC",
+                UseVisualStyleBackColor = false,
+                Location = new Point(btnRefresh.Right + 14, btnRefresh.Top)
+            };
+            btnLogoutNoc.FlatAppearance.BorderSize = 0;
+            btnLogoutNoc.FlatAppearance.MouseOverBackColor = Color.FromArgb(225, 29, 72);
+            btnLogoutNoc.Click += (s, e) =>
+            {
+                LoggedOut = true;
+                Close();
+            };
+            pnlToolbar.Controls.Add(btnLogoutNoc);
+        }
+
+        private void ApplyNocTheme()
+        {
+            Color bgLight = Color.FromArgb(255, 248, 251);
+            Color bezelPink = Color.FromArgb(255, 228, 238);
+            Color tilePink = Color.FromArgb(255, 232, 242);
+            Color titleRose = Color.FromArgb(157, 23, 77);
+            Color primaryPink = Color.FromArgb(236, 72, 153);
+            Color primaryHover = Color.FromArgb(219, 39, 119);
+            Color darkInk = Color.FromArgb(80, 7, 36);
+            Color mutedInk = Color.FromArgb(131, 88, 108);
+
+            this.BackColor = bgLight;
+            tlpMaster.BackColor = bgLight;
+            pnlHeader.BackColor = bezelPink;
+            lblTitle.ForeColor = titleRose;
+            lblSubTitle.ForeColor = mutedInk;
+            lblServerBadge.BackColor = Color.White;
+            lblServerBadge.ForeColor = primaryHover;
+            lblClock.ForeColor = titleRose;
+
+            pnlStatsContainer.BackColor = bgLight;
+            tlpStats.BackColor = bgLight;
+            Panel[] cards = { pnlCardTotal, pnlCardOnline, pnlCardOffline, pnlCardMaint };
+            foreach (var c in cards)
+            {
+                c.BackColor = Color.White;
+                c.BorderStyle = BorderStyle.FixedSingle;
+            }
+            lblCardTotalTitle.ForeColor = mutedInk;
+            lblTotalAtmVal.ForeColor = primaryHover;
+            lblCardOnlineTitle.ForeColor = mutedInk;
+            lblOnlineVal.ForeColor = Color.FromArgb(5, 150, 105);
+            lblCardOfflineTitle.ForeColor = mutedInk;
+            lblOfflineVal.ForeColor = Color.FromArgb(244, 63, 94);
+            lblCardMaintTitle.ForeColor = mutedInk;
+            lblMaintenanceVal.ForeColor = Color.FromArgb(217, 119, 6);
+
+            pnlToolbar.BackColor = bgLight;
+            void StyleActionBtn(Button b, Color bg, Color hover)
+            {
+                b.FlatStyle = FlatStyle.Flat;
+                b.FlatAppearance.BorderSize = 0;
+                b.FlatAppearance.MouseOverBackColor = hover;
+                b.BackColor = bg;
+                b.ForeColor = Color.White;
+                b.Cursor = Cursors.Hand;
+                b.UseVisualStyleBackColor = false;
+            }
+            StyleActionBtn(btnSetMaintenance, Color.FromArgb(244, 114, 182), primaryPink);
+            StyleActionBtn(btnSetOnline, primaryPink, primaryHover);
+            StyleActionBtn(btnAddCash, primaryHover, titleRose);
+            StyleActionBtn(btnRefresh, titleRose, darkInk);
+
+            splitMain.BackColor = bgLight;
+            dgvAtmList.BackgroundColor = Color.White;
+            dgvAtmList.GridColor = bezelPink;
+            dgvAtmList.EnableHeadersVisualStyles = false;
+            dgvAtmList.ColumnHeadersDefaultCellStyle.BackColor = tilePink;
+            dgvAtmList.ColumnHeadersDefaultCellStyle.ForeColor = titleRose;
+            dgvAtmList.ColumnHeadersDefaultCellStyle.SelectionBackColor = tilePink;
+            dgvAtmList.DefaultCellStyle.BackColor = Color.White;
+            dgvAtmList.DefaultCellStyle.ForeColor = darkInk;
+            dgvAtmList.DefaultCellStyle.SelectionBackColor = tilePink;
+            dgvAtmList.DefaultCellStyle.SelectionForeColor = darkInk;
+
+            pnlLogContainer.BackColor = Color.White;
+            lblLogHeader.BackColor = tilePink;
+            lblLogHeader.ForeColor = titleRose;
+            rtbEventLog.BackColor = Color.White;
+            rtbEventLog.ForeColor = darkInk;
         }
 
         private void HookEvents()

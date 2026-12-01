@@ -646,5 +646,138 @@ namespace Bank.Common
                 return false;
             }
         }
+
+        private static readonly object _adminAuthLock = new object();
+        private static readonly Dictionary<string, int> _adminFailedAttempts = new Dictionary<string, int>();
+        private static readonly HashSet<string> _adminLockedIds = new HashSet<string>();
+
+        /// <summary>
+        /// Kết quả xác thực Quản trị viên NOC từ bảng NhanVien
+        /// </summary>
+        public class AdminLoginResult
+        {
+            public bool ThanhCong { get; set; }
+            public bool IsLocked { get; set; }
+            public string MaNV { get; set; } = "";
+            public string HoTen { get; set; } = "";
+            public string ChucVu { get; set; } = "";
+            public string ThongBao { get; set; } = "";
+        }
+
+        /// <summary>
+        /// Kiểm tra đăng nhập Quản trị viên (Admin NOC) qua bảng NhanVien, khóa sau 3 lần sai mật khẩu
+        /// </summary>
+        public static AdminLoginResult KiemTraDangNhapAdmin(string maNV, string matKhau)
+        {
+            var result = new AdminLoginResult();
+            string trimmedId = (maNV ?? "").Trim();
+
+            if (string.IsNullOrWhiteSpace(trimmedId) || string.IsNullOrEmpty(matKhau))
+            {
+                result.ThanhCong = false;
+                result.ThongBao = "Vui lòng nhập đầy đủ mã nhân viên và mật khẩu quản trị!";
+                return result;
+            }
+
+            lock (_adminAuthLock)
+            {
+                if (_adminLockedIds.Contains(trimmedId))
+                {
+                    result.ThanhCong = false;
+                    result.IsLocked = true;
+                    result.ThongBao = $"Tài khoản quản trị {trimmedId} đã bị khóa do nhập sai mật khẩu quá 3 lần!";
+                    return result;
+                }
+            }
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
+                {
+                    conn.Open();
+                    string query = @"
+                        SELECT MaNV, HoTen, ChucVu, MatKhau
+                        FROM NhanVien
+                        WHERE MaNV = @MaNV";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MaNV", trimmedId);
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            bool foundExactCase = false;
+                            string dbMaNV = "";
+                            string dbHoTen = "";
+                            string dbChucVu = "";
+                            string dbMatKhau = "";
+
+                            while (reader.Read())
+                            {
+                                string candidate = reader["MaNV"]?.ToString() ?? "";
+                                if (string.Equals(candidate, trimmedId, StringComparison.Ordinal))
+                                {
+                                    foundExactCase = true;
+                                    dbMaNV = candidate;
+                                    dbHoTen = reader["HoTen"]?.ToString() ?? "Quản trị viên";
+                                    dbChucVu = reader["ChucVu"]?.ToString() ?? "Admin";
+                                    dbMatKhau = reader["MatKhau"]?.ToString() ?? "";
+                                    break;
+                                }
+                            }
+
+                            if (!foundExactCase)
+                            {
+                                result.ThanhCong = false;
+                                result.ThongBao = $"Tài khoản nhân viên '{trimmedId}' không tồn tại (lưu ý phân biệt chữ hoa/thường)!";
+                                return result;
+                            }
+
+                            string hashedInput = HashSha256(matKhau);
+                            if (dbMatKhau != hashedInput && dbMatKhau != matKhau)
+                            {
+                                lock (_adminAuthLock)
+                                {
+                                    int fails = _adminFailedAttempts.TryGetValue(trimmedId, out int cur) ? cur + 1 : 1;
+                                    _adminFailedAttempts[trimmedId] = fails;
+
+                                    if (fails >= 3)
+                                    {
+                                        _adminLockedIds.Add(trimmedId);
+                                        result.IsLocked = true;
+                                        result.ThongBao = $"Nhập sai mật khẩu quá 3 lần! Tài khoản quản trị {dbMaNV} đã bị khóa.";
+                                    }
+                                    else
+                                    {
+                                        result.ThongBao = $"Sai mật khẩu quản trị! Còn {3 - fails} lần thử.";
+                                    }
+                                }
+                                result.ThanhCong = false;
+                                return result;
+                            }
+
+                            lock (_adminAuthLock)
+                            {
+                                _adminFailedAttempts[trimmedId] = 0;
+                            }
+
+                            result.ThanhCong = true;
+                            result.IsLocked = false;
+                            result.MaNV = dbMaNV;
+                            result.HoTen = dbHoTen;
+                            result.ChucVu = dbChucVu;
+                            result.ThongBao = "Đăng nhập quản trị NOC thành công!";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result.ThanhCong = false;
+                result.ThongBao = "Lỗi kết nối cơ sở dữ liệu: " + ex.Message;
+            }
+
+            return result;
+        }
     }
 }

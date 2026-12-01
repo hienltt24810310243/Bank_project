@@ -9,8 +9,33 @@ namespace Bank.Client.Screens
         public UcScreenMenu()
         {
             InitializeComponent();
+            ApplyTheme();
             InitializeEvents();
             LoadUserData();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = BankTheme.ScreenBg;
+            pnlUserBanner.BackColor = BankTheme.Bezel;
+            lblWelcomeUser.ForeColor = BankTheme.TitleRose;
+            lblUserAccount.ForeColor = BankTheme.DarkInk;
+            lblBalanceLabel.ForeColor = BankTheme.TitleRose;
+            lblUserBalance.ForeColor = BankTheme.PrimaryHover;
+
+            tblMenuGrid.BackColor = BankTheme.ScreenBg;
+            tblMenuGrid.Padding = new Padding(48, 28, 48, 28);
+
+            Button[] tiles = { btnMenuWithdraw, btnMenuTransfer, btnMenuChangePin, btnMenuHistory };
+            foreach (var tile in tiles)
+            {
+                BankTheme.StyleTileButton(tile);
+                tile.TextAlign = ContentAlignment.MiddleCenter;
+            }
+
+            pnlMenuFooter.BackColor = BankTheme.Bezel;
+            lblStationInfo.ForeColor = BankTheme.TitleRose;
+            BankTheme.StyleDangerButton(btnMenuLogout);
         }
 
         private void InitializeEvents()

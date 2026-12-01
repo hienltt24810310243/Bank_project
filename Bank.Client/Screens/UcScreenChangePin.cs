@@ -9,7 +9,29 @@ namespace Bank.Client.Screens
         public UcScreenChangePin()
         {
             InitializeComponent();
+            ApplyTheme();
             InitializeEvents();
+        }
+
+        private void ApplyTheme()
+        {
+            this.BackColor = BankTheme.ScreenBg;
+            lblChangePinTitle.ForeColor = BankTheme.TitleRose;
+
+            pnlChangePinCard.BackColor = BankTheme.CardBg;
+            pnlChangePinCard.BorderStyle = BorderStyle.FixedSingle;
+
+            lblOldPin.ForeColor = BankTheme.DarkInk;
+            lblNewPin.ForeColor = BankTheme.DarkInk;
+            lblConfirmNewPin.ForeColor = BankTheme.DarkInk;
+
+            BankTheme.StyleInputWrapper(pnlOldPinWrapper, txtOldPin, BankTheme.PrimaryHover);
+            BankTheme.StyleInputWrapper(pnlNewPinWrapper, txtNewPin, BankTheme.PrimaryHover);
+            BankTheme.StyleInputWrapper(pnlConfirmPinWrapper, txtConfirmNewPin, BankTheme.PrimaryHover);
+
+            btnChangePinBack.Text = "HỦY BỎ";
+            BankTheme.StyleSecondaryButton(btnChangePinBack);
+            BankTheme.StylePrimaryButton(btnChangePinConfirm);
         }
 
         private void InitializeEvents()
@@ -54,13 +76,14 @@ namespace Bank.Client.Screens
             btnChangePinBack.Click += (s, e) => Form1.Instance.ShowScreen(new UcScreenMenu());
             btnChangePinConfirm.Click += btnChangePinConfirm_Click;
 
-            // Nút con mắt ẩn/hiện mã PIN
-            btnToggleOldPin.Click += (s, e) => TogglePasswordVisibility(txtOldPin, btnToggleOldPin);
-            btnToggleNewPin.Click += (s, e) => TogglePasswordVisibility(txtNewPin, btnToggleNewPin);
-            btnToggleConfirmPin.Click += (s, e) => TogglePasswordVisibility(txtConfirmNewPin, btnToggleConfirmPin);
+            // Nút con mắt ẩn/hiện mã PIN vẽ bằng Vector GDI+ (chống lỗi ô vuông trên Windows)
+            BankTheme.AttachEyeToggle(btnToggleOldPin, txtOldPin);
+            BankTheme.AttachEyeToggle(btnToggleNewPin, txtNewPin);
+            BankTheme.AttachEyeToggle(btnToggleConfirmPin, txtConfirmNewPin);
 
-            // Căn giữa card khi resize
+            // Căn giữa card khi resize / maximize
             this.Resize += (s, e) => CenterChangePinCard();
+            this.ParentChanged += (s, e) => CenterChangePinCard();
             this.Load += (s, e) =>
             {
                 AtmSession.SetActiveInput(txtOldPin);
@@ -70,27 +93,7 @@ namespace Bank.Client.Screens
 
         private void CenterChangePinCard()
         {
-            if (this.ClientSize.Width > pnlChangePinCard.Width)
-            {
-                pnlChangePinCard.Left = (this.ClientSize.Width - pnlChangePinCard.Width) / 2;
-                pnlChangePinCard.Top = Math.Max(50, (this.ClientSize.Height - pnlChangePinCard.Height) / 2);
-            }
-        }
-
-        private void TogglePasswordVisibility(TextBox tb, Button btn)
-        {
-            if (tb.PasswordChar != '\0')
-            {
-                tb.PasswordChar = '\0';
-                btn.Text = "🙈";
-                btn.ForeColor = Color.FromArgb(34, 211, 238); // Cyan sáng
-            }
-            else
-            {
-                tb.PasswordChar = '●';
-                btn.Text = "👁";
-                btn.ForeColor = Color.FromArgb(148, 163, 184); // Xám bạc
-            }
+            BankTheme.CenterControl(pnlChangePinCard, 56, 0);
         }
 
         private void btnChangePinConfirm_Click(object? sender, EventArgs e)
