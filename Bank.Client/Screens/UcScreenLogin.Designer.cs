@@ -18,6 +18,7 @@ namespace Bank.Client.Screens
         private void InitializeComponent()
         {
             this.pnlLoginCard = new System.Windows.Forms.Panel();
+            this.picLogo = new System.Windows.Forms.PictureBox();
             this.btnCancelLogin = new System.Windows.Forms.Button();
             this.btnLogin = new System.Windows.Forms.Button();
             this.lblWarning = new System.Windows.Forms.Label();
@@ -33,6 +34,7 @@ namespace Bank.Client.Screens
             this.lblVersion = new System.Windows.Forms.Label();
             this.lblHotline = new System.Windows.Forms.Label();
             this.pnlLoginCard.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).BeginInit();
             this.pnlPinWrapper.SuspendLayout();
             this.pnlScreen1Footer.SuspendLayout();
             this.SuspendLayout();
@@ -40,6 +42,7 @@ namespace Bank.Client.Screens
             // pnlLoginCard
             // 
             this.pnlLoginCard.BackColor = System.Drawing.Color.Transparent;
+            this.pnlLoginCard.Controls.Add(this.picLogo);
             this.pnlLoginCard.Controls.Add(this.btnCancelLogin);
             this.pnlLoginCard.Controls.Add(this.btnLogin);
             this.pnlLoginCard.Controls.Add(this.lblWarning);
@@ -49,10 +52,20 @@ namespace Bank.Client.Screens
             this.pnlLoginCard.Controls.Add(this.lblCardNumber);
             this.pnlLoginCard.Controls.Add(this.lblScreen1Subtitle);
             this.pnlLoginCard.Controls.Add(this.lblScreen1Title);
-            this.pnlLoginCard.Location = new System.Drawing.Point(36, 40);
+            this.pnlLoginCard.Location = new System.Drawing.Point(36, 20);
             this.pnlLoginCard.Name = "pnlLoginCard";
-            this.pnlLoginCard.Size = new System.Drawing.Size(550, 420);
+            this.pnlLoginCard.Size = new System.Drawing.Size(550, 455);
             this.pnlLoginCard.TabIndex = 0;
+            // 
+            // picLogo
+            // 
+            this.picLogo.BackColor = System.Drawing.Color.Transparent;
+            this.picLogo.Location = new System.Drawing.Point(195, 12);
+            this.picLogo.Name = "picLogo";
+            this.picLogo.Size = new System.Drawing.Size(160, 138);
+            this.picLogo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picLogo.TabIndex = 9;
+            this.picLogo.TabStop = false;
             // 
             // btnCancelLogin
             // 
@@ -62,7 +75,7 @@ namespace Bank.Client.Screens
             this.btnCancelLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancelLogin.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnCancelLogin.ForeColor = System.Drawing.Color.White;
-            this.btnCancelLogin.Location = new System.Drawing.Point(285, 330);
+            this.btnCancelLogin.Location = new System.Drawing.Point(285, 372);
             this.btnCancelLogin.Name = "btnCancelLogin";
             this.btnCancelLogin.Size = new System.Drawing.Size(210, 48);
             this.btnCancelLogin.TabIndex = 8;
@@ -77,7 +90,7 @@ namespace Bank.Client.Screens
             this.btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.btnLogin.ForeColor = System.Drawing.Color.White;
-            this.btnLogin.Location = new System.Drawing.Point(55, 330);
+            this.btnLogin.Location = new System.Drawing.Point(55, 372);
             this.btnLogin.Name = "btnLogin";
             this.btnLogin.Size = new System.Drawing.Size(210, 48);
             this.btnLogin.TabIndex = 7;
@@ -88,7 +101,7 @@ namespace Bank.Client.Screens
             // 
             this.lblWarning.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.lblWarning.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(191)))), ((int)(((byte)(36)))));
-            this.lblWarning.Location = new System.Drawing.Point(55, 280);
+            this.lblWarning.Location = new System.Drawing.Point(55, 333);
             this.lblWarning.Name = "lblWarning";
             this.lblWarning.Size = new System.Drawing.Size(440, 25);
             this.lblWarning.TabIndex = 6;
@@ -102,7 +115,7 @@ namespace Bank.Client.Screens
             this.pnlPinWrapper.Controls.Add(this.btnToggleLoginPin);
             this.pnlPinWrapper.Controls.Add(this.txtPin);
             this.pnlPinWrapper.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.pnlPinWrapper.Location = new System.Drawing.Point(55, 230);
+            this.pnlPinWrapper.Location = new System.Drawing.Point(55, 285);
             this.pnlPinWrapper.Name = "pnlPinWrapper";
             this.pnlPinWrapper.Size = new System.Drawing.Size(440, 38);
             this.pnlPinWrapper.TabIndex = 5;
@@ -144,7 +157,7 @@ namespace Bank.Client.Screens
             this.lblPin.AutoSize = true;
             this.lblPin.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.lblPin.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(165)))), ((int)(((byte)(243)))), ((int)(((byte)(252)))));
-            this.lblPin.Location = new System.Drawing.Point(55, 200);
+            this.lblPin.Location = new System.Drawing.Point(55, 260);
             this.lblPin.Name = "lblPin";
             this.lblPin.Size = new System.Drawing.Size(163, 19);
             this.lblPin.TabIndex = 4;
@@ -156,7 +169,7 @@ namespace Bank.Client.Screens
             this.txtCardNumber.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtCardNumber.Font = new System.Drawing.Font("Consolas", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.txtCardNumber.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(211)))), ((int)(((byte)(238)))));
-            this.txtCardNumber.Location = new System.Drawing.Point(55, 140);
+            this.txtCardNumber.Location = new System.Drawing.Point(55, 215);
             this.txtCardNumber.Name = "txtCardNumber";
             this.txtCardNumber.Size = new System.Drawing.Size(440, 29);
             this.txtCardNumber.TabIndex = 3;
@@ -168,7 +181,7 @@ namespace Bank.Client.Screens
             this.lblCardNumber.AutoSize = true;
             this.lblCardNumber.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.lblCardNumber.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(165)))), ((int)(((byte)(243)))), ((int)(((byte)(252)))));
-            this.lblCardNumber.Location = new System.Drawing.Point(55, 110);
+            this.lblCardNumber.Location = new System.Drawing.Point(55, 190);
             this.lblCardNumber.Name = "lblCardNumber";
             this.lblCardNumber.Size = new System.Drawing.Size(176, 19);
             this.lblCardNumber.TabIndex = 2;
@@ -176,12 +189,11 @@ namespace Bank.Client.Screens
             // 
             // lblScreen1Subtitle
             // 
-            this.lblScreen1Subtitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblScreen1Subtitle.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
             this.lblScreen1Subtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(165)))), ((int)(((byte)(243)))), ((int)(((byte)(252)))));
-            this.lblScreen1Subtitle.Location = new System.Drawing.Point(0, 40);
+            this.lblScreen1Subtitle.Location = new System.Drawing.Point(0, 152);
             this.lblScreen1Subtitle.Name = "lblScreen1Subtitle";
-            this.lblScreen1Subtitle.Size = new System.Drawing.Size(550, 25);
+            this.lblScreen1Subtitle.Size = new System.Drawing.Size(550, 24);
             this.lblScreen1Subtitle.TabIndex = 1;
             this.lblScreen1Subtitle.Text = "VUI LÒNG ĐĂNG NHẬP ĐỂ GIAO DỊCH";
             this.lblScreen1Subtitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -197,6 +209,7 @@ namespace Bank.Client.Screens
             this.lblScreen1Title.TabIndex = 0;
             this.lblScreen1Title.Text = "NGÂN HÀNG ĐIỆN LỰC - EPU BANK";
             this.lblScreen1Title.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblScreen1Title.Visible = false;
             // 
             // pnlScreen1Footer
             // 
@@ -242,6 +255,7 @@ namespace Bank.Client.Screens
             this.Size = new System.Drawing.Size(622, 532);
             this.pnlLoginCard.ResumeLayout(false);
             this.pnlLoginCard.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picLogo)).EndInit();
             this.pnlPinWrapper.ResumeLayout(false);
             this.pnlPinWrapper.PerformLayout();
             this.pnlScreen1Footer.ResumeLayout(false);
@@ -253,6 +267,7 @@ namespace Bank.Client.Screens
         #endregion
 
         private System.Windows.Forms.Panel pnlLoginCard;
+        private System.Windows.Forms.PictureBox picLogo;
         private System.Windows.Forms.Label lblScreen1Title;
         private System.Windows.Forms.Label lblScreen1Subtitle;
         private System.Windows.Forms.Label lblCardNumber;

@@ -49,6 +49,31 @@ namespace Bank.Client.Screens
             // Nút quay lại & xác nhận
             btnWithdrawBack.Click += (s, e) => Form1.Instance.ShowScreen(new UcScreenMenu());
             btnWithdrawConfirm.Click += btnWithdrawConfirm_Click;
+
+            // Giữ bố cục cân đối giống nhau khi phóng to / thu nhỏ
+            this.Resize += (s, e) => CenterWithdrawLayout();
+            this.Load += (s, e) => CenterWithdrawLayout();
+        }
+
+        private void CenterWithdrawLayout()
+        {
+            int availW = Math.Max(580, this.ClientSize.Width);
+            int availH = Math.Max(420, this.ClientSize.Height - lblWithdrawTitle.Height - lblWithdrawBalance.Height);
+            int contentW = Math.Min(740, availW - 40);
+            int left = Math.Max(20, (availW - contentW) / 2);
+
+            int topStart = lblWithdrawTitle.Height + lblWithdrawBalance.Height + Math.Max(14, (availH - 420) / 2);
+            int gridH = Math.Min(320, Math.Max(220, availH - 135));
+
+            tblWithdrawGrid.Location = new Point(left, topStart);
+            tblWithdrawGrid.Size = new Size(contentW, gridH);
+
+            lblWithdrawLockNote.Location = new Point(left, tblWithdrawGrid.Bottom + 10);
+            lblWithdrawLockNote.Size = new Size(contentW, 38);
+
+            int btnY = lblWithdrawLockNote.Bottom + 14;
+            btnWithdrawBack.Location = new Point(left, btnY);
+            btnWithdrawConfirm.Location = new Point(left + contentW - btnWithdrawConfirm.Width, btnY);
         }
 
         public void UpdateBalanceDisplay()

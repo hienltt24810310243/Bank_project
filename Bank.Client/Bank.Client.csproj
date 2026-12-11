@@ -14,4 +14,8 @@
     <ProjectReference Include="..\Bank.Common\Bank.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\epu_bank_logo.png" />
+  </ItemGroup>
+
 </Project>

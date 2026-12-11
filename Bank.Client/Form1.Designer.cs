@@ -41,10 +41,6 @@
             this.lblKeypadHeader = new System.Windows.Forms.Label();
             this.pnlKioskHeader = new System.Windows.Forms.Panel();
             this.cboAtmTerminal = new System.Windows.Forms.ComboBox();
-            this.lblStatusBadge = new System.Windows.Forms.Label();
-            this.txtServerPort = new System.Windows.Forms.TextBox();
-            this.txtServerIp = new System.Windows.Forms.TextBox();
-            this.lblServerConfig = new System.Windows.Forms.Label();
             this.lblKioskTitle = new System.Windows.Forms.Label();
             this.lblDotGreen = new System.Windows.Forms.Label();
             this.lblDotYellow = new System.Windows.Forms.Label();
@@ -373,10 +369,6 @@
             // pnlKioskHeader
             // 
             this.pnlKioskHeader.Controls.Add(this.cboAtmTerminal);
-            this.pnlKioskHeader.Controls.Add(this.lblStatusBadge);
-            this.pnlKioskHeader.Controls.Add(this.txtServerPort);
-            this.pnlKioskHeader.Controls.Add(this.txtServerIp);
-            this.pnlKioskHeader.Controls.Add(this.lblServerConfig);
             this.pnlKioskHeader.Controls.Add(this.lblKioskTitle);
             this.pnlKioskHeader.Controls.Add(this.lblDotGreen);
             this.pnlKioskHeader.Controls.Add(this.lblDotYellow);
@@ -386,48 +378,6 @@
             this.pnlKioskHeader.Name = "pnlKioskHeader";
             this.pnlKioskHeader.Size = new System.Drawing.Size(986, 36);
             this.pnlKioskHeader.TabIndex = 0;
-            // 
-            // lblStatusBadge
-            // 
-            this.lblStatusBadge.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblStatusBadge.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(6)))), ((int)(((byte)(78)))), ((int)(((byte)(59)))));
-            this.lblStatusBadge.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lblStatusBadge.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.lblStatusBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(211)))), ((int)(((byte)(153)))));
-            this.lblStatusBadge.Location = new System.Drawing.Point(810, 5);
-            this.lblStatusBadge.Name = "lblStatusBadge";
-            this.lblStatusBadge.Size = new System.Drawing.Size(170, 26);
-            this.lblStatusBadge.TabIndex = 7;
-            this.lblStatusBadge.Text = "STATUS: CONNECTED";
-            this.lblStatusBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // txtServerPort
-            // 
-            this.txtServerPort.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtServerPort.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
-            this.txtServerPort.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtServerPort.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.txtServerPort.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(211)))), ((int)(((byte)(238)))));
-            this.txtServerPort.Location = new System.Drawing.Point(745, 7);
-            this.txtServerPort.Name = "txtServerPort";
-            this.txtServerPort.Size = new System.Drawing.Size(45, 22);
-            this.txtServerPort.TabIndex = 6;
-            this.txtServerPort.Text = "8888";
-            this.txtServerPort.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            // 
-            // txtServerIp
-            // 
-            this.txtServerIp.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtServerIp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
-            this.txtServerIp.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtServerIp.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
-            this.txtServerIp.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(211)))), ((int)(((byte)(238)))));
-            this.txtServerIp.Location = new System.Drawing.Point(625, 7);
-            this.txtServerIp.Name = "txtServerIp";
-            this.txtServerIp.Size = new System.Drawing.Size(110, 22);
-            this.txtServerIp.TabIndex = 5;
-            this.txtServerIp.Text = "127.0.0.1";
-            this.txtServerIp.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
             // 
             // cboAtmTerminal
             // 
@@ -445,18 +395,6 @@
             this.cboAtmTerminal.Name = "cboAtmTerminal";
             this.cboAtmTerminal.Size = new System.Drawing.Size(200, 23);
             this.cboAtmTerminal.TabIndex = 8;
-            // 
-            // lblServerConfig
-            // 
-            this.lblServerConfig.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblServerConfig.AutoSize = true;
-            this.lblServerConfig.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
-            this.lblServerConfig.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(148)))), ((int)(((byte)(163)))), ((int)(((byte)(184)))));
-            this.lblServerConfig.Location = new System.Drawing.Point(545, 10);
-            this.lblServerConfig.Name = "lblServerConfig";
-            this.lblServerConfig.Size = new System.Drawing.Size(70, 15);
-            this.lblServerConfig.TabIndex = 4;
-            this.lblServerConfig.Text = "Server Host:";
             // 
             // lblKioskTitle
             // 
@@ -502,6 +440,7 @@
             this.Controls.Add(this.pnlKioskBezel);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable;
             this.MaximizeBox = true;
+            this.MinimumSize = new System.Drawing.Size(960, 640);
             this.Name = "Form1";
             this.Padding = new System.Windows.Forms.Padding(12);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -527,10 +466,6 @@
         private System.Windows.Forms.Label lblDotGreen;
         public System.Windows.Forms.ComboBox cboAtmTerminal;
         private System.Windows.Forms.Label lblKioskTitle;
-        private System.Windows.Forms.Label lblServerConfig;
-        public System.Windows.Forms.TextBox txtServerIp;
-        public System.Windows.Forms.TextBox txtServerPort;
-        public System.Windows.Forms.Label lblStatusBadge;
         private System.Windows.Forms.Panel pnlKioskBody;
         public System.Windows.Forms.Panel pnlScreenContainer;
         public System.Windows.Forms.Panel pnlHardwareKeypad;

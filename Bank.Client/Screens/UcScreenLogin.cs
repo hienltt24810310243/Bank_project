@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace Bank.Client.Screens
@@ -9,8 +11,32 @@ namespace Bank.Client.Screens
         public UcScreenLogin()
         {
             InitializeComponent();
+            LoadBankLogo();
             ApplyTheme();
             InitializeEvents();
+        }
+
+        private void LoadBankLogo()
+        {
+            try
+            {
+                Assembly asm = Assembly.GetExecutingAssembly();
+                using Stream? stream = asm.GetManifestResourceStream("Bank.Client.Resources.epu_bank_logo.png");
+                if (stream != null)
+                {
+                    picLogo.Image = Image.FromStream(stream);
+                    picLogo.Visible = true;
+                    lblScreen1Title.Visible = false;
+                    return;
+                }
+            }
+            catch
+            {
+                // Fallback to text title below if logo fails to load
+            }
+
+            picLogo.Visible = false;
+            lblScreen1Title.Visible = true;
         }
 
         private void ApplyTheme()

@@ -32,16 +32,10 @@ namespace Bank.Client
             pnlHardwareKeypad.BackColor = BankTheme.Bezel;
 
             lblKioskTitle.ForeColor = BankTheme.MutedInk;
-            lblServerConfig.ForeColor = BankTheme.MutedInk;
             lblKeypadHeader.ForeColor = BankTheme.TitleRose;
 
             cboAtmTerminal.BackColor = BankTheme.CardBg;
             cboAtmTerminal.ForeColor = BankTheme.DarkInk;
-
-            txtServerIp.BackColor = BankTheme.CardBg;
-            txtServerIp.ForeColor = BankTheme.PrimaryHover;
-            txtServerPort.BackColor = BankTheme.CardBg;
-            txtServerPort.ForeColor = BankTheme.PrimaryHover;
 
             pnlCardSlot.BackColor = BankTheme.CardBg;
             lblCardSlot.ForeColor = BankTheme.MutedInk;
@@ -104,6 +98,7 @@ namespace Bank.Client
         }
 
         private System.Windows.Forms.Timer? _heartbeatTimer;
+        private bool _handlingMaintenanceLogout;
 
         private void InitializeHeartbeat()
         {
@@ -117,37 +112,42 @@ namespace Bank.Client
                 await Task.Run(() =>
                 {
                     var (connected, isMaintenance) = AtmClientSocket.SendHeartbeat(AtmSession.CurrentAtmId);
-                    if (this.IsHandleCreated && !this.IsDisposed)
+                    if (connected)
                     {
-                        this.BeginInvoke(new Action(() =>
+                        AtmSession.IsMaintenance = isMaintenance;
+                        if (isMaintenance && !_handlingMaintenanceLogout && this.IsHandleCreated && !this.IsDisposed)
                         {
-                            if (connected)
-                            {
-                                AtmSession.IsMaintenance = isMaintenance;
-                                if (isMaintenance)
-                                {
-                                    lblStatusBadge.Text = "STATUS: BẢO TRÌ";
-                                    lblStatusBadge.BackColor = Color.FromArgb(254, 243, 199);
-                                    lblStatusBadge.ForeColor = BankTheme.WarningAmber;
-                                }
-                                else
-                                {
-                                    lblStatusBadge.Text = "STATUS: CONNECTED";
-                                    lblStatusBadge.BackColor = BankTheme.SuccessBg;
-                                    lblStatusBadge.ForeColor = BankTheme.SuccessGreen;
-                                }
-                            }
-                            else
-                            {
-                                lblStatusBadge.Text = "DISCONNECTED (Retry...)";
-                                lblStatusBadge.BackColor = BankTheme.DangerBg;
-                                lblStatusBadge.ForeColor = BankTheme.DangerRose;
-                            }
-                        }));
+                            this.BeginInvoke(new Action(HandleMaintenanceForceLogout));
+                        }
                     }
                 });
             };
             _heartbeatTimer.Start();
+        }
+
+        private void HandleMaintenanceForceLogout()
+        {
+            if (_handlingMaintenanceLogout) return;
+            bool isLoggedIn = !string.IsNullOrEmpty(AtmSession.CurrentAccount)
+                || (pnlScreenContainer.Controls.Count > 0 && pnlScreenContainer.Controls[0] is not UcScreenLogin);
+
+            if (!isLoggedIn) return;
+
+            _handlingMaintenanceLogout = true;
+            try
+            {
+                AtmSession.Clear();
+                ShowScreen(new UcScreenLogin());
+                MessageBox.Show(
+                    "Trạm ATM này vừa được Trung tâm NOC chuyển sang chế độ BẢO TRÌ kỹ thuật.\nPhiên giao dịch của quý khách đã tự động kết thúc. Vui lòng nhận lại thẻ!",
+                    "Thông báo bảo trì ATM",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                _handlingMaintenanceLogout = false;
+            }
         }
 
         // ====================================================================
@@ -170,11 +170,7 @@ namespace Bank.Client
 
         public void SyncSocketConfig()
         {
-            AtmClientSocket.ServerIp = txtServerIp.Text.Trim();
-            if (int.TryParse(txtServerPort.Text.Trim(), out int port))
-            {
-                AtmClientSocket.ServerPort = port;
-            }
+            // Giữ mặc định 127.0.0.1:8888 trong AtmClientSocket
         }
 
         // ====================================================================
@@ -203,10 +199,6 @@ namespace Bank.Client
             // Khe cắm thẻ ATM
             pnlCardSlot.Click += pnlCardSlot_Click;
             lblCardSlot.Click += pnlCardSlot_Click;
-
-            // Thay đổi cấu hình Server
-            txtServerIp.TextChanged += (s, e) => SyncSocketConfig();
-            txtServerPort.TextChanged += (s, e) => SyncSocketConfig();
         }
 
         private void KeypadNumber_Click(object? sender, EventArgs e)

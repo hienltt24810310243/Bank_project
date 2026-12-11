@@ -47,9 +47,23 @@ namespace Bank.Client.Screens
             btnMenuHistory.Click += (s, e) => Form1.Instance.ShowScreen(new UcScreenHistory());
             btnMenuLogout.Click += btnMenuLogout_Click;
 
-            // Tự động căn chỉnh nhãn Số Dư Khả Dụng và Số Tiền luôn dính sát lề phải
+            // Tự động căn chỉnh nhãn Số Dư Khả Dụng và giữ lưới menu cân đối khi phóng to / thu nhỏ
             pnlUserBanner.Resize += (s, e) => AlignBalanceToRight();
-            this.Load += (s, e) => AlignBalanceToRight();
+            this.Resize += (s, e) => CenterMenuLayout();
+            this.Load += (s, e) =>
+            {
+                AlignBalanceToRight();
+                CenterMenuLayout();
+            };
+        }
+
+        private void CenterMenuLayout()
+        {
+            int availW = Math.Max(400, this.ClientSize.Width);
+            int availH = Math.Max(300, this.ClientSize.Height - pnlUserBanner.Height - pnlMenuFooter.Height);
+            int padX = Math.Max(48, (availW - 760) / 2);
+            int padY = Math.Max(28, (availH - 420) / 2);
+            tblMenuGrid.Padding = new Padding(padX, padY, padX, padY);
         }
 
         private void AlignBalanceToRight()

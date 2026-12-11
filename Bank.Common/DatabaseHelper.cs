@@ -145,7 +145,7 @@ namespace Bank.Common
         }
 
         /// <summary>
-        /// Lấy tối đa 5 giao dịch gần nhất của số tài khoản trong CSDL
+        /// Lấy toàn bộ lịch sử giao dịch gần nhất của số tài khoản trong CSDL
         /// </summary>
         public static List<TransactionDTO> LayLichSuGiaoDich(string soTaiKhoan)
         {
@@ -155,8 +155,21 @@ namespace Bank.Common
                 using (SqlConnection conn = new SqlConnection(ConnectionString))
                 {
                     conn.Open();
+
+                    // Lấy số dư hiện tại của tài khoản để tính chính xác Số dư sau GD cho các giao dịch Nhận chuyển khoản
+                    decimal runningBalance = 0;
+                    using (SqlCommand cmdBal = new SqlCommand("SELECT SoDu FROM TaiKhoan WHERE SoTaiKhoan = @acc", conn))
+                    {
+                        cmdBal.Parameters.AddWithValue("@acc", soTaiKhoan);
+                        object? balObj = cmdBal.ExecuteScalar();
+                        if (balObj != null && balObj != DBNull.Value)
+                        {
+                            runningBalance = Convert.ToDecimal(balObj);
+                        }
+                    }
+
                     string query = @"
-                        SELECT TOP 5
+                        SELECT
                             g.MaGD,
                             FORMAT(g.ThoiGian, 'dd/MM/yyyy HH:mm') AS ThoiGian,
                             CASE 
@@ -167,6 +180,11 @@ namespace Bank.Common
                                 WHEN ct.SoTKNhan = @acc AND g.SoTaiKhoan <> @acc THEN g.SoTien
                                 ELSE -g.SoTien 
                             END AS SoTien,
+                            CASE
+                                WHEN ct.SoTKNhan = @acc AND g.SoTaiKhoan <> @acc THEN 1
+                                ELSE 0
+                            END AS LaNhanTien,
+                            g.SoDuSauGD,
                             g.TrangThai
                         FROM GiaoDich g
                         LEFT JOIN ChiTietChuyenKhoan ct ON g.MaGD = ct.MaGD
@@ -181,14 +199,31 @@ namespace Bank.Common
                         {
                             while (reader.Read())
                             {
+                                decimal delta = Convert.ToDecimal(reader["SoTien"]);
+                                bool laNhanTien = Convert.ToInt32(reader["LaNhanTien"]) == 1;
+                                decimal? dbSoDuSau = reader["SoDuSauGD"] == DBNull.Value ? null : Convert.ToDecimal(reader["SoDuSauGD"]);
+
+                                // Nếu là giao dịch nhận chuyển khoản, g.SoDuSauGD trong DB là của người gửi -> dùng runningBalance của người nhận
+                                decimal? soDuSauHienThi = laNhanTien ? runningBalance : dbSoDuSau;
+
                                 list.Add(new TransactionDTO
                                 {
                                     MaGD = reader["MaGD"].ToString() ?? "",
                                     ThoiGian = reader["ThoiGian"].ToString() ?? "",
                                     LoaiGiaoDich = reader["LoaiGiaoDich"].ToString() ?? "",
-                                    SoTien = Convert.ToDecimal(reader["SoTien"]),
+                                    SoTien = delta,
+                                    SoDuSauGD = soDuSauHienThi,
                                     TrangThai = reader["TrangThai"].ToString() ?? ""
                                 });
+
+                                if (laNhanTien)
+                                {
+                                    runningBalance -= delta;
+                                }
+                                else if (dbSoDuSau.HasValue)
+                                {
+                                    runningBalance = dbSoDuSau.Value - delta;
+                                }
                             }
                         }
                     }
@@ -397,6 +432,14 @@ namespace Bank.Common
             if (soTien <= 0)
             {
                 return (false, "Số tiền rút phải lớn hơn 0 VNĐ!", 0);
+            }
+            if (soTien % 50000 != 0)
+            {
+                return (false, "Số tiền rút phải là bội số của 50.000 VNĐ!", 0);
+            }
+            if (soTien > 5000000)
+            {
+                return (false, "Hạn mức rút tối đa là 5.000.000 VNĐ/lần!", 0);
             }
 
             try

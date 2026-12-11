@@ -216,7 +216,7 @@ namespace Bank.Server
                         for (int i = 0; i < listGD.Count; i++)
                         {
                             var gd = listGD[i];
-                            sbHistory.Append($"{gd.ThoiGian}#{gd.LoaiGiaoDich}#{gd.SoTien}#{gd.TrangThai}");
+                            sbHistory.Append($"{gd.ThoiGian}#{gd.LoaiGiaoDich}#{gd.SoTien}#{gd.TrangThai}#{gd.MaGD}#{gd.SoDuSauGD}");
                             if (i < listGD.Count - 1)
                             {
                                 sbHistory.Append(";");

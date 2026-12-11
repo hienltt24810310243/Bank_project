@@ -191,7 +191,7 @@
             this.btnMenuHistory.Padding = new System.Windows.Forms.Padding(16, 0, 16, 0);
             this.btnMenuHistory.Size = new System.Drawing.Size(275, 159);
             this.btnMenuHistory.TabIndex = 3;
-            this.btnMenuHistory.Text = "4. LỊCH SỬ & SAO KÊ\r\nXem 5 GD gần nhất";
+            this.btnMenuHistory.Text = "4. LỊCH SỬ & SAO KÊ\r\nXem lịch sử giao dịch";
             this.btnMenuHistory.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnMenuHistory.UseMnemonic = false;
             this.btnMenuHistory.UseVisualStyleBackColor = false;
