@@ -822,5 +822,105 @@ namespace Bank.Common
 
             return result;
         }
+
+        /// <summary>
+        /// Lấy danh sách các thẻ ATM đang bị khóa (do nhập sai PIN quá 3 lần hoặc khóa tạm thời)
+        /// </summary>
+        public static List<(string SoThe, string SoTaiKhoan, string HoTen, int SoLanSaiPIN)> LayDanhSachTheBiKhoa()
+        {
+            var list = new List<(string, string, string, int)>();
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
+                {
+                    conn.Open();
+                    string query = @"
+                        SELECT t.SoThe, t.SoTaiKhoan, kh.HoTen, t.SoLanSaiPIN
+                        FROM TheATM t
+                        JOIN TaiKhoan tk ON t.SoTaiKhoan = tk.SoTaiKhoan
+                        JOIN KhachHang kh ON tk.MaKH = kh.MaKH
+                        WHERE t.IsLocked = 1 OR t.SoLanSaiPIN >= 3
+                        ORDER BY t.SoThe";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            list.Add((
+                                reader["SoThe"].ToString() ?? "",
+                                reader["SoTaiKhoan"].ToString() ?? "",
+                                reader["HoTen"].ToString() ?? "",
+                                Convert.ToInt32(reader["SoLanSaiPIN"])
+                            ));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Lỗi lấy danh sách thẻ bị khóa: " + ex.Message);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Mở khóa thẻ ATM bị khóa và đặt lại số lần nhập sai PIN về 0
+        /// </summary>
+        public static (bool Success, string ThongBao) MoKhoaTheATM(string soThe)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
+                {
+                    conn.Open();
+                    using (SqlTransaction trans = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            string queryUnlockCard = @"
+                                UPDATE TheATM
+                                SET IsLocked = 0, SoLanSaiPIN = 0
+                                WHERE SoThe = @soThe";
+                            int affected;
+                            using (SqlCommand cmd = new SqlCommand(queryUnlockCard, conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@soThe", soThe);
+                                affected = cmd.ExecuteNonQuery();
+                            }
+
+                            if (affected == 0)
+                            {
+                                trans.Rollback();
+                                return (false, "Không tìm thấy số thẻ ATM cần mở khóa!");
+                            }
+
+                            string queryUnlockAcc = @"
+                                UPDATE TaiKhoan
+                                SET TrangThai = N'Hoạt động'
+                                WHERE SoTaiKhoan = (SELECT SoTaiKhoan FROM TheATM WHERE SoThe = @soThe)
+                                  AND TrangThai = N'Khóa tạm thời'";
+                            using (SqlCommand cmdAcc = new SqlCommand(queryUnlockAcc, conn, trans))
+                            {
+                                cmdAcc.Parameters.AddWithValue("@soThe", soThe);
+                                cmdAcc.ExecuteNonQuery();
+                            }
+
+                            trans.Commit();
+                            return (true, $"Đã mở khóa thẻ {soThe} và đặt lại bộ đếm sai PIN về 0!");
+                        }
+                        catch (Exception ex)
+                        {
+                            trans.Rollback();
+                            return (false, "Lỗi khi mở khóa thẻ: " + ex.Message);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return (false, "Lỗi kết nối cơ sở dữ liệu: " + ex.Message);
+            }
+        }
     }
 }

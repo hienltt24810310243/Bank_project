@@ -10,6 +10,7 @@ namespace Bank.Server
     {
         public bool LoggedOut { get; private set; } = false;
         private Button? btnLogoutNoc;
+        private Button? btnUnlockCard;
 
         public FormServerDashboard() : this(null)
         {
@@ -19,6 +20,7 @@ namespace Bank.Server
         {
             InitializeComponent();
             ApplyNocTheme();
+            AddUnlockCardButton();
             AddLogoutNocButton();
             if (adminInfo != null && adminInfo.ThanhCong)
             {
@@ -26,6 +28,27 @@ namespace Bank.Server
             }
             HookEvents();
             RefreshData();
+        }
+
+        private void AddUnlockCardButton()
+        {
+            btnUnlockCard = new Button
+            {
+                AutoSize = true,
+                BackColor = Color.FromArgb(5, 150, 105),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Padding = new Padding(14, 7, 14, 7),
+                Margin = new Padding(0, 0, 12, 0),
+                Text = "Mở khóa thẻ ATM",
+                UseVisualStyleBackColor = false
+            };
+            btnUnlockCard.FlatAppearance.BorderSize = 0;
+            btnUnlockCard.FlatAppearance.MouseOverBackColor = Color.FromArgb(4, 120, 87);
+            btnUnlockCard.Click += (s, e) => ShowUnlockCardDialog();
+            pnlToolbar.Controls.Add(btnUnlockCard);
         }
 
         private void AddLogoutNocButton()
@@ -572,6 +595,117 @@ namespace Bank.Server
                 btnCancel.Click += (btnS, btnE) => dlg.Close();
 
                 dlg.Controls.AddRange(new Control[] { lblAtm, cboAtm, lblAmount, cboAmount, btnConfirm, btnCancel });
+                dlg.ShowDialog(this);
+            }
+        }
+
+        private void ShowUnlockCardDialog()
+        {
+            var lockedCards = DatabaseHelper.LayDanhSachTheBiKhoa();
+            if (lockedCards.Count == 0)
+            {
+                MessageBox.Show(
+                    "Hiện tại không có thẻ ATM nào đang bị khóa (nhập sai PIN quá 3 lần)!",
+                    "Thông báo NOC",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            using (Form dlg = new Form())
+            {
+                dlg.Text = "MỞ KHÓA THẺ ATM BỊ KHÓA";
+                dlg.Size = new Size(490, 270);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = Color.FromArgb(255, 248, 251);
+                dlg.ForeColor = Color.FromArgb(80, 7, 36);
+                dlg.Font = new Font("Segoe UI", 9.5F);
+
+                Label lblCard = new Label
+                {
+                    Text = $"Chọn thẻ ATM đang bị khóa ({lockedCards.Count} thẻ):",
+                    Location = new Point(28, 22),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(157, 23, 77)
+                };
+
+                ComboBox cboCards = new ComboBox
+                {
+                    Location = new Point(28, 50),
+                    Size = new Size(418, 30),
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    BackColor = Color.White,
+                    ForeColor = Color.FromArgb(80, 7, 36),
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+                };
+
+                foreach (var c in lockedCards)
+                {
+                    cboCards.Items.Add($"{c.SoThe} - {c.HoTen} (STK: {c.SoTaiKhoan} | Sai PIN: {c.SoLanSaiPIN} lần)");
+                }
+                cboCards.SelectedIndex = 0;
+
+                Label lblNote = new Label
+                {
+                    Text = "Thao tác này sẽ mở khóa thẻ (IsLocked = 0) và đặt lại số lần nhập sai PIN về 0.",
+                    Location = new Point(28, 92),
+                    Size = new Size(418, 38),
+                    ForeColor = Color.FromArgb(131, 88, 108)
+                };
+
+                Button btnConfirm = new Button
+                {
+                    Text = "XÁC NHẬN MỞ KHÓA",
+                    Location = new Point(28, 155),
+                    Size = new Size(215, 42),
+                    BackColor = Color.FromArgb(5, 150, 105),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    Cursor = Cursors.Hand
+                };
+                btnConfirm.FlatAppearance.BorderSize = 0;
+
+                Button btnCancel = new Button
+                {
+                    Text = "Hủy",
+                    Location = new Point(260, 155),
+                    Size = new Size(186, 42),
+                    BackColor = Color.FromArgb(255, 228, 238),
+                    ForeColor = Color.FromArgb(80, 7, 36),
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    Cursor = Cursors.Hand
+                };
+                btnCancel.FlatAppearance.BorderSize = 0;
+
+                btnConfirm.Click += (btnS, btnE) =>
+                {
+                    int idx = cboCards.SelectedIndex;
+                    if (idx < 0 || idx >= lockedCards.Count) return;
+
+                    var target = lockedCards[idx];
+                    var res = DatabaseHelper.MoKhoaTheATM(target.SoThe);
+                    if (res.Success)
+                    {
+                        AtmManager.Log($"[ADMIN NOC] Đã mở khóa thẻ ATM {target.SoThe} ({target.HoTen} - STK: {target.SoTaiKhoan}) và reset bộ đếm sai PIN.", "SUCCESS");
+                        dlg.DialogResult = DialogResult.OK;
+                        dlg.Close();
+                        MessageBox.Show(res.ThongBao, "Mở khóa thẻ thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MessageBox.Show(res.ThongBao, "Lỗi mở khóa thẻ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                };
+
+                btnCancel.Click += (btnS, btnE) => dlg.Close();
+
+                dlg.Controls.AddRange(new Control[] { lblCard, cboCards, lblNote, btnConfirm, btnCancel });
                 dlg.ShowDialog(this);
             }
         }
